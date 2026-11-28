@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="hub-base" content=".">
+  <meta name="theme-color" content="#173e39">
+  <title>IELTS 学习中心 · 雅思备考</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="stylesheet" href="./shared/hub-bar.css">
+  <script src="./shared/study-sync.js" defer></script>
+  <style>
+    :root { color-scheme: light; font: 16px/1.6 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: #173e39; background: #f7f7ef; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(66rem, 100%); margin: 0 auto; padding: clamp(1rem, 5vw, 3rem); }
+    .intro { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem 1.6rem; padding: clamp(1.4rem, 5vw, 2.8rem); border-radius: 1.5rem; background: #e6eee0; border: 1px solid #d5e0d0; }
+    .intro img { width: clamp(3.5rem, 10vw, 5.5rem); height: auto; }
+    .intro div { flex: 1 1 26rem; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(1.9rem, 5vw, 3.4rem); letter-spacing: -.035em; line-height: 1.15; }
+    .intro p { margin-top: .65rem; color: #3e5c51; }
+    .action { display: inline-flex; align-items: center; min-height: 44px; width: fit-content; justify-content: center; border: 1px solid transparent; border-radius: .65rem; padding: .45rem .95rem; background: #21584b; color: #fff; font: inherit; font-size: .95rem; font-weight: 650; text-decoration: none; cursor: pointer; }
+    .action:hover { background: #173e39; }
+    .sync { margin-top: 1rem; }
+    .apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1rem; margin: 1rem 0; }
+    .app { display: flex; flex-direction: column; gap: .65rem; align-items: start; padding: clamp(1.15rem, 3vw, 1.65rem); border: 1px solid #d5e0d0; border-radius: 1.15rem; background: #fffef9; }
+    .app h2 { font-size: 1.45rem; }
+    .app p { color: #435b51; }
+    .app .stat { width: 100%; margin-top: auto; padding: .65rem .8rem; border-radius: .65rem; background: #eef4e9; color: #274c41; font-size: .93rem; font-variant-numeric: tabular-nums; }
+    .stat strong { font-weight: 750; }
+    .app .action { margin-top: .2rem; }
+    details { background: #fffef9; border: 1px solid #d5e0d0; border-radius: .9rem; }
+    summary { padding: .8rem 1rem; color: #21584b; font-weight: 690; cursor: pointer; }
+    details ol { margin: 0; padding: .1rem 1.4rem 1rem 2.45rem; color: #435b51; }
+    details li + li { margin-top: .65rem; }
+    :focus-visible { outline: 2px solid #bb6a28; outline-offset: 2px; }
+  </style>
+</head>
+<body data-hub-page="portal">
+  <main>
+    <section class="intro" aria-labelledby="portal-title">
+      <img src="./icon.svg" width="88" height="88" alt="">
+      <div>
+        <h1 id="portal-title">IELTS 学习中心</h1>
+        <p>阅读生词与听写练习集中在这里，换设备也能接着学。</p>
+        <button class="action sync" type="button" data-hub-sync>☁️ 云端备份与同步</button>
+      </div>
+    </section>
+
+    <div class="apps">
+      <section class="app" aria-labelledby="reading-title">
+        <h2 id="reading-title">📖 阅读记词</h2>
+        <p>复习 Jean Piaget 词单，遮住释义自测，也可以随手记下阅读中遇到的生词。</p>
+        <p class="stat">阅读已掌握 <strong id="reading-count">0</strong> / 152 词 · 自定义词条 <strong id="custom-count">0</strong> 条</p>
+        <a class="action" href="./reading-vocab/">打开阅读记词</a>
+      </section>
+      <section class="app" aria-labelledby="tifo-title">
+        <h2 id="tifo-title">🎧 Tifo 听写</h2>
+        <p>按词包练习单词拼写与句子填空，再用错题本复练。</p>
+        <p class="stat">Tifo 听写已做 <strong id="attempt-count">0</strong> 次 · 错题 <strong id="wrong-count">0</strong> 个</p>
+        <a class="action" href="./tifo/">打开 Tifo 听写</a>
+      </section>
+    </div>
+
+    <details>
+      <summary>换设备与添加到主屏幕</summary>
+      <ol>
+        <li>在原设备打开「云端备份与同步」，上传到 GitHub 秘密 Gist。新设备填入 Token 和同一 Gist ID，再拉取合并。也可以复制完整换机码，用微信或 AirDrop 发给新设备，再粘贴合并。</li>
+        <li>在 iPhone 或 iPad 上用 Safari 打开入口，点「分享」后选「添加到主屏幕」。从主屏幕图标打开即可全屏学习。</li>
+      </ol>
+    </details>
+  </main>
+  <script>
+    (() => {
+      const read = (key) => {
+        try { return JSON.parse(localStorage.getItem(key)) || {}; }
+        catch { return {}; }
+      };
+      const show = (id, value) => { document.getElementById(id).textContent = value; };
+      let builtInIds = [];
+      function stats() {
+        const mastery = read('reading-piaget-v2');
+        const custom = IeltsStudySync.customEntries(read('reading-piaget-custom-v1'));
+        const tifo = read('tifo.v1');
+        show('reading-count', builtInIds.filter((id) => mastery[id] === true).length);
+        show('custom-count', custom.filter((entry) => !entry.deleted).length);
+        show('attempt-count', tifo.stats?.attempts || 0);
+        show('wrong-count', Object.values(tifo.progress || {}).reduce((n, group) => n + Object.keys(group?.wrong || {}).length, 0));
+      }
+      window.addEventListener('DOMContentLoaded', () => {
+        stats();
+        fetch('./reading-vocab/words.json').then((response) => response.json()).then((words) => {
+          builtInIds = words.map((entry) => entry.id);
+          stats();
+        }).catch(() => {
+          document.getElementById('reading-count').textContent = '—';
+        });
+      });
+      window.addEventListener('ielts-hub:updated', stats);
+    })();
+  </script>
+</body>
+</html>

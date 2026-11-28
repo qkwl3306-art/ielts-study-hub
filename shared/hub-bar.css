@@ -1,0 +1,166 @@
+#ielts-hub-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  padding-top: env(safe-area-inset-top, 0px);
+  color: #f8f8ee;
+  background: #173e39;
+  border-bottom: 1px solid #315b52;
+  font: 500 .9rem/1.35 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.ielts-hub-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .35rem 1rem;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: .38rem .7rem;
+  padding-right: max(.7rem, env(safe-area-inset-right, 0px));
+  padding-left: max(.7rem, env(safe-area-inset-left, 0px));
+}
+
+#ielts-hub-bar nav,
+.ielts-hub-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .15rem .4rem;
+}
+
+#ielts-hub-bar a,
+#ielts-hub-bar button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  box-sizing: border-box;
+  padding: .3rem .55rem;
+  border: 1px solid transparent;
+  border-radius: .55rem;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#ielts-hub-bar a:is(:hover, [aria-current="page"]),
+#ielts-hub-bar button:hover { background: #315b52; }
+#ielts-hub-bar .ielts-hub-brand { font-weight: 750; }
+#ielts-hub-bar button { border-color: #73918a; }
+#ielts-hub-status {
+  padding: .2rem .5rem;
+  border-radius: 99px;
+  color: #e3f1e3;
+  background: #315b52;
+  font-size: .78rem;
+}
+
+body[data-hub-page="tifo"] .topbar { top: var(--ielts-hub-bar-height, 0px); }
+
+.ielts-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  color-scheme: light;
+  box-sizing: border-box;
+  width: min(42rem, calc(100% - 1.3rem));
+  max-height: calc(100vh - 1.3rem);
+  max-height: calc(100dvh - 1.3rem);
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(.9rem, 4vw, 1.5rem);
+  color: #17352f;
+  background: #fffef9;
+  border: 1px solid #cdd8cb;
+  border-radius: 1.1rem;
+  box-shadow: 0 12px 52px #142b3150;
+  font: 400 1rem/1.55 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.ielts-dialog:not([open]) { display: none; }
+.ielts-dialog::backdrop { background: #122c29a6; }
+.ielts-dialog[open] { display: block; }
+@supports not selector(dialog:modal) {
+  .ielts-dialog[open] { box-shadow: 0 0 0 100vmax #122c29a6; }
+}
+
+.ielts-dialog-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: .7rem;
+}
+
+.ielts-dialog h2 { margin: 0; font-size: 1.35rem; }
+.ielts-dialog h3 { margin: 0 0 .35rem; font-size: 1rem; }
+.ielts-dialog p { margin: .35rem 0 .7rem; color: #48615a; }
+.ielts-sync-section { padding: .75rem 0; border-top: 1px solid #dce5d8; }
+
+.ielts-field-grid {
+  display: grid;
+  gap: .6rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+
+.ielts-dialog label {
+  display: grid;
+  gap: .25rem;
+  min-width: 0;
+  font-size: .9rem;
+}
+
+.ielts-dialog input:not([type="checkbox"], [type="file"]),
+.ielts-dialog textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: .58rem .65rem;
+  border: 1px solid #a7bab0;
+  border-radius: .5rem;
+  color: #17352f;
+  background: #fff;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.ielts-dialog textarea { resize: vertical; }
+.ielts-sync-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+  margin-top: .5rem;
+}
+
+.ielts-dialog .ielts-check { display: flex; align-items: center; padding: .45rem .25rem; }
+.ielts-check input { accent-color: #266454; }
+
+.ielts-dialog button {
+  min-height: 40px;
+  padding: .4rem .65rem;
+  border: 1px solid #a7bab0;
+  border-radius: .5rem;
+  color: #173e39;
+  background: #f5f8f3;
+  font: inherit;
+  font-size: .9rem;
+  cursor: pointer;
+}
+
+.ielts-dialog button:hover { background: #e5eee3; }
+.ielts-dialog .ielts-primary { color: white; background: #21584b; border-color: #21584b; }
+.ielts-dialog .ielts-primary:hover { background: #173e39; }
+.ielts-dialog button:disabled { cursor: wait; opacity: .6; }
+.ielts-dialog [hidden] { display: none !important; }
+.ielts-dialog :focus-visible, #ielts-hub-bar :focus-visible { outline: 2px solid #c77c34; outline-offset: 2px; }
+#ielts-sync-message { min-height: 1.5em; margin: .25rem 0 0; font-size: .9rem; }
+
+@media (max-width: 430px) {
+  #ielts-hub-bar a, #ielts-hub-bar button { min-height: 40px; }
+  .ielts-hub-inner { gap: .15rem .4rem; }
+}

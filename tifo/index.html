@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="hub-base" content="..">
+  <meta name="theme-color" content="#173e39">
+  <title>Tifo 听写 · IELTS 学习中心</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../shared/hub-bar.css">
+  <script src="../shared/study-sync.js" defer></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
+</head>
+
+<body data-hub-page="tifo">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">🎧</span>
+      <span class="brand-name">Tifo 听写</span>
+      <span class="brand-tag">雅思练习</span>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn is-active" data-view="lobby">词库</button>
+      <button class="nav-btn" data-view="wrong">错题本<span class="badge" id="wrongBadge" hidden>0</span></button>
+      <button class="nav-btn" data-view="stats">统计</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ================= 大厅 ================= -->
+    <section id="view-lobby" class="view">
+      <div class="lobby-head">
+        <div>
+          <h1>选一个词包开始</h1>
+          <p class="sub" id="lobbySub">载入中…</p>
+        </div>
+        <div class="lobby-tools">
+          <input id="search" type="search" placeholder="搜词包 / 搜单词…" autocomplete="off">
+          <div class="seg" id="subjectSeg">
+            <button class="seg-btn is-active" data-sub="all">全部</button>
+            <button class="seg-btn" data-sub="2">听力</button>
+            <button class="seg-btn" data-sub="3">写作</button>
+          </div>
+        </div>
+      </div>
+      <div id="searchHits" class="search-hits" hidden></div>
+      <div id="groupGrid" class="grid"></div>
+    </section>
+
+    <!-- ================= 听写 ================= -->
+    <section id="view-practice" class="view dict-view" hidden>
+      <div class="dict-bg" id="dictBg"></div>
+
+      <div class="dict-top">
+        <button class="dict-exit" id="btnQuit">✕</button>
+        <div class="dict-head-center">
+          <strong id="pGroupName"></strong>
+          <span id="pProgress"></span>
+          <span class="dict-plan" id="pPlan">句子听写</span>
+        </div>
+        <div class="dict-top-right">
+          <button class="ghost-btn dark" id="btnMode">顺序</button>
+          <button class="ghost-btn dark" id="btnModeType">切到单词</button>
+        </div>
+      </div>
+      <div class="progressbar dict-pb"><i id="progressFill"></i></div>
+
+      <!-- ===== 句子听写（原站题型）===== -->
+      <div class="dict-stage" id="stage-sentence">
+        <div class="dict-card">
+          <div class="dict-card-top">
+            <div class="dict-tag" id="dictTag">听力真题原文</div>
+            <button class="dict-replay" id="sentPlay" title="重播（Tab）">↻ 重播</button>
+          </div>
+          <div class="dict-sentence" id="dictSentence">
+            <span class="chunk" id="sentLeft"></span><input id="sentInput" autocomplete="off" autocorrect="off"
+              autocapitalize="off" spellcheck="false" size="1"><span class="chunk" id="sentRight"></span>
+          </div>
+          <div class="dict-hint" id="dictHint"></div>
+          <div class="dict-verdict" id="dictVerdict"></div>
+          <div class="dict-keys">
+            <span><b>Tab</b> 发音</span>
+            <span><b>Alt</b> 翻译</span>
+            <span><b>Ctrl</b> 答案</span>
+            <span><b>Enter</b> 提交</span>
+            <span><b>↓</b> 跳过</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 单词听写 ===== -->
+      <div class="dict-stage" id="stage-word" hidden>
+        <div class="dict-card word-card">
+          <div class="stage-play">
+            <button class="play-btn" id="btnPlay" title="空格重播">
+              <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </button>
+            <div class="play-meta">
+              <div class="play-line"><span class="kbd">空格</span> 重播单词</div>
+              <div class="play-line"><span class="kbd">2</span> 例句 <span class="kbd">3</span> 真题句</div>
+            </div>
+          </div>
+          <div class="hint-row">
+            <span id="hintCn" class="hint-cn"></span>
+            <button class="mini-btn" id="btnHint">显示中文提示</button>
+          </div>
+          <input id="answer" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+            placeholder="听音写词，回车提交">
+          <div class="answer-feedback" id="feedback"></div>
+        </div>
+      </div>
+
+      <!-- 解析卡 -->
+      <div class="detail" id="detail" hidden>
+        <div class="detail-top">
+          <div class="detail-word">
+            <h2 id="dWord"></h2>
+            <div class="phon" id="dPhon"></div>
+          </div>
+          <div class="detail-sound">
+            <button class="mini-btn" id="dPlayUk">英音</button>
+            <button class="mini-btn" id="dPlayEx">例句</button>
+            <button class="mini-btn" id="dPlayExam">真题</button>
+          </div>
+        </div>
+        <div class="detail-cn" id="dCn"></div>
+
+        <div class="detail-grid">
+          <figure class="detail-fig" id="dFig" hidden>
+            <img id="dImg" alt="">
+            <figcaption id="dFigCap"></figcaption>
+          </figure>
+          <div class="detail-text">
+            <div class="row" id="dExamRow" hidden>
+              <label>雅思真题</label>
+              <p class="exam" id="dExam"></p>
+              <p class="exam-cn" id="dExamCn"></p>
+            </div>
+            <div class="row" id="dUseRow" hidden>
+              <label>用法</label>
+              <p id="dUse"></p>
+            </div>
+            <div class="row" id="dChunkRow" hidden>
+              <label>搭配扩展</label>
+              <p id="dChunk"></p>
+            </div>
+            <div class="row" id="dSynRow" hidden>
+              <label>同义</label>
+              <p id="dSyn"></p>
+            </div>
+            <div class="row" id="dAntRow" hidden>
+              <label>反义</label>
+              <p id="dAnt"></p>
+            </div>
+            <div class="row" id="dTipRow" hidden>
+              <label>记忆</label>
+              <p id="dTip"></p>
+            </div>
+          </div>
+        </div>
+        <div class="detail-foot">
+          <button class="primary-btn" id="btnNext">下一题 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 结果 ================= -->
+    <section id="view-result" class="view" hidden>
+      <div class="result-card">
+        <h1 id="rTitle">本组完成</h1>
+        <div class="result-stats">
+          <div><b id="rTotal">0</b><span>总题数</span></div>
+          <div><b id="rCorrect">0</b><span>一次听对</span></div>
+          <div><b id="rWrong">0</b><span>错题</span></div>
+          <div><b id="rAcc">0%</b><span>正确率</span></div>
+        </div>
+        <div class="result-wrong" id="resultWrong"></div>
+        <div class="result-actions">
+          <button class="primary-btn" id="btnRedoWrong">只练错题</button>
+          <button class="ghost-btn" id="btnRedoAll">再练一遍</button>
+          <button class="ghost-btn" id="btnBackLobby">回词库</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 错题本 ================= -->
+    <section id="view-wrong" class="view" hidden>
+      <div class="lobby-head">
+        <div>
+          <h1>错题本</h1>
+          <p class="sub" id="wrongSub"></p>
+        </div>
+        <div class="lobby-tools">
+          <button class="ghost-btn" id="btnClearWrong">清空错题</button>
+        </div>
+      </div>
+      <div id="wrongList" class="wrong-list"></div>
+    </section>
+
+    <!-- ================= 统计 ================= -->
+    <section id="view-stats" class="view" hidden>
+      <div class="lobby-head">
+        <div>
+          <h1>统计</h1>
+          <p class="sub">进度保存到当前浏览器，可在学习中心备份和同步。</p>
+        </div>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="ios-audio-fallback.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="hub-base" content="..">
+  <meta name="theme-color" content="#173e39">
+  <title>阅读记词本 · Jean Piaget</title>
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../shared/hub-bar.css">
+  <link rel="stylesheet" href="./reading.css">
+  <script src="../shared/study-sync.js" defer></script>
+  <script src="./reading.js" defer></script>
+</head>
+<body data-hub-page="reading">
+  <main class="reading">
+    <header class="reading-head">
+      <div>
+        <h1>阅读记词本 · Jean Piaget</h1>
+        <p id="reading-stats" aria-live="polite">正在载入词单…</p>
+      </div>
+      <button class="primary" id="add-word" type="button">＋ 添加生词 / 备注</button>
+    </header>
+
+    <section class="toolbar" aria-label="词单工具">
+      <label for="search">搜索词条</label>
+      <input id="search" type="search" placeholder="输入英文、中文或备注">
+      <div id="filters" class="controls" role="group" aria-label="分类">
+        <button type="button" data-filter="all" aria-pressed="true">全部</button>
+        <button type="button" data-filter="productive" aria-pressed="false">重点精练</button>
+        <button type="button" data-filter="recognise" aria-pressed="false">仅需识记</button>
+        <button type="button" data-filter="unmastered" aria-pressed="false">未掌握</button>
+        <button type="button" data-filter="mastered" aria-pressed="false">已掌握</button>
+      </div>
+      <div class="controls">
+        <button id="toggle-en" type="button" aria-pressed="false">隐藏英文</button>
+        <button id="toggle-zh" type="button" aria-pressed="false">隐藏中文</button>
+        <button id="play-list" type="button">▶ 连续朗读</button>
+        <button id="export-reading" type="button">导出 JSON</button>
+        <button id="import-reading" type="button">导入 JSON</button>
+        <input id="reading-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p id="reading-message" role="status" hidden></p>
+    </section>
+
+    <ul id="word-list" aria-label="阅读词条"></ul>
+    <p class="empty" id="empty" hidden>没有符合条件的词条。</p>
+  </main>
+  <dialog class="ielts-dialog" id="word-dialog" aria-labelledby="word-dialog-title">
+    <div class="ielts-dialog-head">
+      <h2 id="word-dialog-title">添加生词 / 备注</h2>
+      <button type="button" id="close-word" aria-label="关闭">✕</button>
+    </div>
+    <form id="word-form">
+      <div class="ielts-field-grid">
+        <label>英文单词或短语 <input name="w" required maxlength="160" autocapitalize="none"></label>
+        <label>音标 <input name="p" maxlength="140"></label>
+      </div>
+      <label>中文释义 <input name="m" maxlength="280"></label>
+      <label>用法 / 学习备注 <textarea name="u" rows="3" maxlength="4000"></textarea></label>
+      <label class="ielts-check"><input name="priority" type="checkbox"> 加入重点精练</label>
+      <div class="ielts-sync-controls">
+        <button class="ielts-primary" type="submit">保存词条</button>
+        <button id="delete-word" type="button" hidden>删除词条</button>
+      </div>
+      <p id="word-form-message" role="status" hidden></p>
+    </form>
+  </dialog>
+</body>
+</html>
