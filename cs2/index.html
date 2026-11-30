@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102923">
+  <title>CS2 吸筹雷达 · 手机查看</title>
+  <link rel="stylesheet" href="./viewer.css">
+  <script src="./sync.js" defer></script>
+  <script src="./viewer.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame">
+      <a class="back" href="../">返回应用入口</a>
+      <h1>CS2 吸筹雷达</h1>
+      <p id="updated">尚未导入快照</p>
+      <div class="market" id="market"></div>
+    </div>
+  </header>
+  <main class="frame">
+    <details id="import-panel" open>
+      <summary>同步与导入</summary>
+      <div class="import-grid">
+        <form id="gist-form">
+          <h2>秘密 Gist</h2>
+          <label>GitHub Token<input type="password" id="token" autocomplete="off" required></label>
+          <label>Gist ID<input id="gist" spellcheck="false" autocomplete="off" required></label>
+          <button type="submit">从 Gist 拉取</button>
+        </form>
+        <form id="recovery-form">
+          <h2>恢复码 / JSON</h2>
+          <label>恢复码<textarea id="recovery" rows="3" placeholder="粘贴桌面端生成的恢复码"></textarea></label>
+          <button type="submit">导入恢复码</button>
+          <label>选择 JSON 文件<input type="file" id="json-file" accept="application/json,.json"></label>
+        </form>
+      </div>
+    </details>
+    <p id="status" role="status"></p>
+    <nav aria-label="快照内容">
+      <a href="#recommendations">今日推荐</a><a href="#radar">市场异动</a><a href="#holdings">持仓信号</a>
+    </nav>
+    <section id="recommendations">
+      <h2>今日推荐买</h2>
+      <h3>A 级 · 强推买入</h3>
+      <div class="cards" id="tier-a"></div>
+      <h3>B 级 · 潜力关注 / 挂单观察</h3>
+      <div class="cards" id="tier-b"></div>
+    </section>
+    <section id="radar">
+      <h2>全市场异动雷达</h2>
+      <p class="muted" id="radar-time"></p>
+      <div class="sectors" id="sectors"></div>
+      <h3>吸筹异动</h3>
+      <div class="cards" id="accumulation"></div>
+      <h3>抛压 / 砸盘预警</h3>
+      <div class="cards" id="sell-pressure"></div>
+    </section>
+    <section id="holdings">
+      <h2>持仓与关注信号</h2>
+      <p class="muted" id="holdings-time"></p>
+      <div class="cards" id="position-rows"></div>
+    </section>
+  </main>
+</body>
+</html>
