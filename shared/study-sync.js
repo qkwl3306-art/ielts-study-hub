@@ -4,6 +4,7 @@
   const TIFO = 'tifo.v1';
   const MASTERY = 'reading-piaget-v2';
   const CUSTOM = 'reading-piaget-custom-v1';
+  const TITLE_ID = '__meta__:title';
   const KEYS = [TIFO, MASTERY, CUSTOM];
   const CONFIG = 'ieltsHub.syncConfig';
   const BASELINE = 'ieltsHub.serverBaseline';
@@ -35,6 +36,8 @@
   const updated = (value) => at(value?.updatedAt ?? value?.recordedAt);
   const count = (value) => Number.isSafeInteger(value) && value >= 0;
   const wordId = (word) => word.trim().toLowerCase().replace(/\s+/g, ' ');
+  const isCustomWord = ({ id }) => typeof id === 'string' && id !== TITLE_ID && !id.startsWith('builtin:');
+  const isLegacyWord = (entry) => isCustomWord(entry) && !entry.id.startsWith('custom:');
   const $ = (selector, parent = document) => parent.querySelector(selector);
   const base = new URL(($('meta[name="hub-base"]')?.content || '.') + '/', document.baseURI);
 
@@ -59,20 +62,44 @@
     return entries.map(([key, entry]) => {
       const item = record(entry) ? entry : key && typeof entry === 'string' ? { m: entry } : null;
       if (!item) return null;
+      const id = item.id ?? key;
+      if (id === TITLE_ID) {
+        return typeof item.title === 'string' ? { ...item, id, w: TITLE_ID } : null;
+      }
       const w = typeof item.w === 'string' ? item.w.trim() : key;
       if (!w) return null;
-      return { ...item, w, id: String(item.id ?? key ?? ('custom:' + wordId(w))) };
+      return { ...item, w, id: String(id ?? ('custom:' + wordId(w))) };
     }).filter(Boolean);
   }
 
   function mergeCustom(local, cloud) {
-    const entries = [];
+    const byId = new Map();
     for (const item of [...customEntries(cloud), ...customEntries(local)]) {
-      const index = entries.findIndex((entry) => entry.id === item.id || wordId(entry.w) === wordId(item.w));
+      const previous = byId.get(item.id);
+      if (!previous || updated(item) >= updated(previous)) byId.set(item.id, item);
+    }
+    const items = [...byId.values()];
+    if (!items.some(isLegacyWord)) return items;
+
+    // Older imports could assign a different ID to the same spelling.
+    const entries = [];
+    for (const item of items) {
+      const index = isCustomWord(item) ? entries.findIndex((entry) =>
+        isCustomWord(entry) && (isLegacyWord(entry) || isLegacyWord(item)) && wordId(entry.w) === wordId(item.w)
+      ) : -1;
       if (index === -1) entries.push(item);
       else if (updated(item) >= updated(entries[index])) entries[index] = item;
     }
     return entries;
+  }
+
+  function activeReadingWords(builtIn, custom) {
+    const defaults = builtIn.flatMap((entry) => {
+      const override = custom.get('builtin:' + entry.id);
+      return override?.deleted === true ? [] : [{ ...entry, ...override, id: entry.id }];
+    });
+    const additions = [...custom.values()].filter((entry) => isCustomWord(entry) && entry.deleted !== true);
+    return [...defaults, ...additions];
   }
 
   function mergeMastery(local, cloud) {
@@ -637,6 +664,7 @@
 
   window.IeltsStudySync = {
     open, notifyChange, snapshot, merge, download, showDialog, closeDialog, customEntries,
+    activeReadingWords, isCustomWord,
     mergeReading(progress, custom) {
       const local = current();
       const incoming = select({ [MASTERY]: progress, [CUSTOM]: custom }, true);

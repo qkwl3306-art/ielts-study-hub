@@ -18,10 +18,13 @@
   <main class="reading">
     <header class="reading-head">
       <div>
-        <h1>阅读记词本 · Jean Piaget</h1>
+        <h1 id="reading-title">阅读记词本 · Jean Piaget</h1>
         <p id="reading-stats" aria-live="polite">正在载入词单…</p>
       </div>
-      <button class="primary" id="add-word" type="button">＋ 添加生词 / 备注</button>
+      <div class="reading-head-actions">
+        <button class="primary" id="add-word" type="button">＋ 添加生词 / 备注</button>
+        <button id="batch-import-btn" type="button">📋 批量导入 / 改标题</button>
+      </div>
     </header>
 
     <section class="toolbar" aria-label="词单工具">
@@ -37,10 +40,22 @@
       <div class="controls">
         <button id="toggle-en" type="button" aria-pressed="false">隐藏英文</button>
         <button id="toggle-zh" type="button" aria-pressed="false">隐藏中文</button>
-        <button id="play-list" type="button">▶ 连续朗读</button>
+        <div class="listen-controls" role="group" aria-label="连续朗读">
+          <button id="play-list" type="button" aria-pressed="false">▶ 连续朗读</button>
+          <select id="listen-mode" aria-label="朗读模式">
+            <option value="en1">仅读英文 1 遍</option>
+            <option value="en2">英文重复朗读 2 遍</option>
+            <option value="en_zh">英文 + 中文释义</option>
+          </select>
+        </div>
         <button id="export-reading" type="button">导出 JSON</button>
         <button id="import-reading" type="button">导入 JSON</button>
         <input id="reading-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <div class="controls" role="group" aria-label="管理词单">
+        <button class="danger" id="delete-mastered" type="button" disabled>🧹 删除已掌握</button>
+        <button class="danger" id="clear-all-words" type="button" disabled>🗑 清空当前词单</button>
+        <button id="restore-default-words" type="button">↩ 恢复默认词单</button>
       </div>
       <p id="reading-message" role="status" hidden></p>
     </section>
@@ -66,6 +81,26 @@
         <button id="delete-word" type="button" hidden>删除词条</button>
       </div>
       <p id="word-form-message" role="status" hidden></p>
+    </form>
+  </dialog>
+  <dialog class="ielts-dialog" id="batch-dialog" aria-labelledby="batch-dialog-title">
+    <div class="ielts-dialog-head">
+      <h2 id="batch-dialog-title">批量导入 / 改标题</h2>
+      <button id="close-batch" type="button" aria-label="关闭">✕</button>
+    </div>
+    <form id="batch-form">
+      <label for="batch-title-input">词单标题（可选）
+        <input id="batch-title-input" maxlength="120">
+      </label>
+      <label for="batch-text">粘贴新词（每行一条）
+        <textarea id="batch-text" rows="8" spellcheck="false" placeholder="word | /ipa/ | 中文释义 | 备注&#10;word - 中文释义&#10;word"></textarea>
+      </label>
+      <label class="ielts-check"><input id="batch-priority" type="checkbox"> 默认加入重点精练</label>
+      <div class="ielts-sync-controls">
+        <button class="ielts-primary" id="batch-append" type="submit">追加到当前词单</button>
+        <button class="danger" id="batch-replace" type="submit" disabled>替换当前词单（清空旧词并导入）</button>
+      </div>
+      <p id="batch-form-message" role="status" hidden></p>
     </form>
   </dialog>
 </body>

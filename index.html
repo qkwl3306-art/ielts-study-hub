@@ -54,7 +54,7 @@
       <section class="app" aria-labelledby="reading-title">
         <h2 id="reading-title">📖 阅读记词</h2>
         <p>复习 Jean Piaget 词单，遮住释义自测，也可以随手记下阅读中遇到的生词。</p>
-        <p class="stat">阅读已掌握 <strong id="reading-count">0</strong> / 152 词 · 自定义词条 <strong id="custom-count">0</strong> 条</p>
+        <p class="stat">阅读已掌握 <strong id="reading-count">—</strong> / <strong id="reading-total">—</strong> 词 · 自定义词条 <strong id="custom-count">0</strong> 条</p>
         <a class="action" href="./reading-vocab/">打开阅读记词</a>
       </section>
       <section class="app" aria-labelledby="tifo-title">
@@ -80,24 +80,25 @@
         catch { return {}; }
       };
       const show = (id, value) => { document.getElementById(id).textContent = value; };
-      let builtInIds = [];
+      let builtIn = null;
       function stats() {
         const mastery = read('reading-piaget-v2');
-        const custom = IeltsStudySync.customEntries(read('reading-piaget-custom-v1'));
+        const records = IeltsStudySync.customEntries(read('reading-piaget-custom-v1'));
+        const custom = new Map(records.map((entry) => [entry.id, entry]));
+        const active = IeltsStudySync.activeReadingWords(builtIn ?? [], custom);
         const tifo = read('tifo.v1');
-        show('reading-count', builtInIds.filter((id) => mastery[id] === true).length);
-        show('custom-count', custom.filter((entry) => !entry.deleted).length);
+        show('reading-count', builtIn ? active.filter((entry) => mastery[entry.id] === true).length : '—');
+        show('reading-total', builtIn ? active.length : '—');
+        show('custom-count', active.filter(IeltsStudySync.isCustomWord).length);
         show('attempt-count', tifo.stats?.attempts || 0);
         show('wrong-count', Object.values(tifo.progress || {}).reduce((n, group) => n + Object.keys(group?.wrong || {}).length, 0));
       }
       window.addEventListener('DOMContentLoaded', () => {
         stats();
         fetch('./reading-vocab/words.json').then((response) => response.json()).then((words) => {
-          builtInIds = words.map((entry) => entry.id);
+          builtIn = words;
           stats();
-        }).catch(() => {
-          document.getElementById('reading-count').textContent = '—';
-        });
+        }).catch(() => {});
       });
       window.addEventListener('ielts-hub:updated', stats);
     })();
